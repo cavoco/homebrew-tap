@@ -1,0 +1,41 @@
+name: Update preview3mf
+
+# Points the cask at the newest Preview3MF release. Runs daily and can be
+# started by hand; it only commits when there is a newer version.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump the cask to the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          CASK=Casks/preview3mf.rb
+          TAG=$(gh release view --repo cavoco/Preview3MF --json tagName --jq .tagName)
+          LATEST=${TAG#v}
+          CURRENT=$(sed -n 's/^  version "\(.*\)"$/\1/p' "$CASK")
+          if [ "$LATEST" = "$CURRENT" ]; then
+            echo "Already at $CURRENT"; exit 0
+          fi
+
+          URL="https://github.com/cavoco/Preview3MF/releases/download/v${LATEST}/Preview3MF-v${LATEST}-universal.zip"
+          curl -fsSL "$URL" -o preview3mf.zip
+          SHA=$(sha256sum preview3mf.zip | cut -d' ' -f1)
+          rm preview3mf.zip
+
+          sed -i "s/^  version \".*\"$/  version \"${LATEST}\"/; s/^  sha256 \".*\"$/  sha256 \"${SHA}\"/" "$CASK"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "preview3mf ${LATEST}"
+          git push
