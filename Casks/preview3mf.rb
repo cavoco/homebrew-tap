@@ -1,6 +1,6 @@
 cask "preview3mf" do
-  version "1.2.1"
-  sha256 "b4dfa521c768cdd730d240bd88c7866df52a70a6ce394afe75babd23570da8bf"
+  version "1.2.3"
+  sha256 "82718dc3f367b2df4c5cfb0b130c8a5e5af901653715ca4477852191cd20fe09"
 
   url "https://github.com/cavoco/Preview3MF/releases/download/v#{version}/Preview3MF-v#{version}-universal.zip"
   name "Preview3MF"
